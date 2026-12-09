@@ -1,0 +1,14 @@
+{
+  "name": "dsh-boveda",
+  "version": "0.1.0",
+  "description": "Bóveda de notas tipo Obsidian dentro de DeepSeek Harness: [[enlaces]], retroenlaces, etiquetas, grafo, diario, tareas y plantillas, con interfaz propia y recuerdo automático para que el agente no olvide lo ya escrito",
+  "type": "module",
+  "main": "index.js",
+  "files": ["index.js", "nucleo.js", "interfaz.js", "interfaz.html", "cordis.patch.yml", "README.md"],
+  "keywords": ["dsh-plugin", "deepseek-harness", "notas", "obsidian", "segundo-cerebro", "memoria"],
+  "author": "Carlos Cárdenas",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/carcardenas20-sudo/dsh-plugins.git", "directory": "plugins/dsh-boveda" },
+  "engines": { "node": ">=22" },
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } }
+}

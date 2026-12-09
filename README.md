@@ -1,6 +1,6 @@
 # Plugins para DeepSeek Harness
 
-Dieciocho plugins para [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (dsh), sin dependencias y probados en dsh 0.2.2.
+Diecinueve plugins para [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (dsh), sin dependencias y probados en dsh 0.2.2.
 
 | Plugin | Para qué |
 | --- | --- |
@@ -11,6 +11,7 @@ Dieciocho plugins para [DeepSeek Harness](https://github.com/deepseek-ai/deepsee
 | [dsh-rea](plugins/dsh-rea) | Ingeniería inversa con REA usando 3 herramientas en vez de 229 (ahorra ~70.000 tokens por llamada). |
 | [dsh-planos](plugins/dsh-planos) | Planos visuales (flujos, mapa de la plataforma, arquitectura, base de datos) que se abren en el panel de dsh. |
 | [dsh-memoria](plugins/dsh-memoria) | Memoria de proyecto: bitácora de cada turno, memoria viva en AGENTS.md que se carga en cada conversación, herramientas para buscar y anotar, e importar conversaciones anteriores. |
+| [dsh-boveda](plugins/dsh-boveda) | Bóveda de notas tipo Obsidian dentro de Harness: [[enlaces]], retroenlaces, etiquetas, grafo, diario, tareas y plantillas, con interfaz propia; el agente la consulta sola en cada mensaje y guarda ahí lo que aprende. |
 | [dsh-artefactos](plugins/dsh-artefactos) | Páginas interactivas (formularios, tablas, calculadoras, tableros, gráficos) que guardan lo que ingresas en el proyecto para que el agente lo lea. |
 | [dsh-segunda-opinion](plugins/dsh-segunda-opinion) | Otro modelo (V4-Pro) revisa los cambios antes de entregar y obliga a corregir errores reales. |
 | [dsh-piensa-antes](plugins/dsh-piensa-antes) | En tareas grandes obliga a planear (pasos, riesgos, pruebas) antes de editar; un arquitecto (V4-Pro) revisa el plan. |
@@ -37,6 +38,7 @@ dsh plugin --profile web add "github:carcardenas20-sudo/dsh-plugins#path:plugins
 dsh plugin --profile web add "github:carcardenas20-sudo/dsh-plugins#path:plugins/dsh-rea"
 dsh plugin --profile web add "github:carcardenas20-sudo/dsh-plugins#path:plugins/dsh-planos"
 dsh plugin --profile web add "github:carcardenas20-sudo/dsh-plugins#path:plugins/dsh-memoria"
+dsh plugin --profile web add "github:carcardenas20-sudo/dsh-plugins#path:plugins/dsh-boveda"
 dsh plugin --profile web add "github:carcardenas20-sudo/dsh-plugins#path:plugins/dsh-artefactos"
 dsh plugin --profile web add "github:carcardenas20-sudo/dsh-plugins#path:plugins/dsh-segunda-opinion"
 dsh plugin --profile web add "github:carcardenas20-sudo/dsh-plugins#path:plugins/dsh-piensa-antes"
