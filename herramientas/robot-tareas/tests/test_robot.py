@@ -101,6 +101,7 @@ def test_corte_de_luz(m, en, estado):
 
 
 def test_dialogo_nuevo_para_aprende_y_sigue(m):
+    m.flujos.guardar("factura", {**FLUJO, "recuperar": [{"accion": "cerrar_programa", "proceso": "app.exe"}]})
     m.tareas("Ana", "Luis"); m.r.iniciar(); veces = []
     def nuevo(d):
         if len(veces) < 2: veces.append(1); m.p.dialogo(V, f"Tarifa 20{len(veces)} vencida, ¿desea continuar?", ("Sí", "No"))
@@ -113,6 +114,7 @@ def test_dialogo_nuevo_para_aprende_y_sigue(m):
     regla = regla_sugerida(a["detalle"], "Sí"); assert "20" not in regla["contiene"]
     o = m.r.ordenar("ensenar", regla, False, "reintentar"); m.vueltas(4)
     assert o["error"] is None and m.cuenta() == {"hecha": 2} and sorted(m.p.guardadas) == ["Ana", "Luis"] and len(veces) == 2
+    assert ("matar", "app.exe") not in m.p.d.acciones          # el programa volvió solo a su pantalla: no se le cierra encima
 
 
 def test_falla_despues_de_guardar_queda_para_revisar(m):

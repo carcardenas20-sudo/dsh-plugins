@@ -319,11 +319,13 @@ class Robot:
         self._abortar.clear()
         try:
             m = self._motor(self.flujos.leer(ayuda["flujo"]), lambda: None)
-            for f in (m.revisar_vigilantes, m.recuperar):
-                try:
-                    f()
-                except (ErrorTarea, SaltarTarea):
-                    pass                                  # la regla nueva decía saltar o fallar: aquí solo se cierra el diálogo
+            m.comprometida = ayuda["comprometida"]
+            try:
+                m.revisar_vigilantes()
+            except (ErrorTarea, SaltarTarea):
+                pass                                      # la regla nueva decía saltar o fallar: aquí solo se cierra el diálogo
+            if not m.quedo_listo():
+                m.recuperar()
         finally:
             self._pulso = None
 

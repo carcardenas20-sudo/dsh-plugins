@@ -119,6 +119,11 @@ class Motor:
     def recuperar(self):
         """Después de un error, deja el programa en la pantalla inicial. Nunca lanza."""
         self._fin = time.monotonic() + 120
+        if self.comprometida:                    # puede estar guardando todavía: no se le cierra encima
+            try:
+                self._dormir(self.asentar * 3)
+            except Detenido:
+                return
         for p in self.flujo.get("recuperar", []):
             try:
                 self._paso({"tiempo": 3, **p, "opcional": True, "confirma": False})
@@ -126,6 +131,12 @@ class Motor:
                 return
             except Exception as e:
                 self.registro(f"Al recuperar: {e}")
+
+    def quedo_listo(self):
+        """¿El programa volvió solo a su pantalla inicial? Entonces no hay nada que recuperar."""
+        listo = self.flujo.get("listo")
+        self._fin = None
+        return bool(listo and self._esperar(lambda: self._libre(self._sel(listo)), self.asentar * 5))
 
     # --- pasos -------------------------------------------------------------------
     def _pasos(self, pasos):
