@@ -54,6 +54,18 @@ class Motor:
     # --- partes del flujo --------------------------------------------------------
     def preparar(self, datos=None):
         """Corre 'inicio' si el programa no está listo."""
+        try:
+            return self._preparar(datos)
+        except ErrorTarea as e:
+            raise self._verdadera_causa(e)
+
+    def _verdadera_causa(self, e):
+        """'No apareció el número' suele ser consecuencia: la causa es el diálogo que está en pantalla."""
+        if e.atencion or e.codigo in ("regla", "flujo", "dialogo_repetido", "falta_dato", "falta_secreto", "sin_conexion", "perdida", "permisos", "no_abre"):
+            return e
+        return self._seguro(self._dialogo_nuevo) or e
+
+    def _preparar(self, datos):
         self.datos = dict(datos or {})
         self.leidos = {}
         self._usos = {}
@@ -82,6 +94,8 @@ class Motor:
         try:
             self._pasos(self.flujo["pasos"])
             self._revision_final()
+        except ErrorTarea as e:
+            raise self._verdadera_causa(e)
         finally:
             self._en_tarea = False
         return dict(self.leidos)

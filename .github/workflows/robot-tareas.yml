@@ -6,6 +6,9 @@ on:
     paths: ['herramientas/robot-tareas/**', '.github/workflows/robot-tareas.yml']
   workflow_dispatch:
 
+env:
+  PYTHONUTF8: '1'
+
 defaults:
   run:
     working-directory: herramientas/robot-tareas
@@ -35,7 +38,7 @@ jobs:
       - name: Pruebas del núcleo
         run: python -m pytest -q tests --ignore=tests/test_windows.py
       - name: Pruebas con mouse y teclado de verdad
-        run: python -m pytest -v -rA tests/test_windows.py
+        run: python -m pytest -v -rA -p no:faulthandler tests/test_windows.py
       - name: Armar el .exe
         run: python -m PyInstaller --noconfirm RobotDeTareas.spec
       - name: Probar el .exe

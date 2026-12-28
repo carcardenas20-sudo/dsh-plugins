@@ -320,7 +320,7 @@ class DriverWindows:
         p.Invoke()
         return True
 
-    def _enfocar(self, e):
+    def _enfocar(self, e, con_clic=True):
         try:
             raiz = self._raiz(e.com)
             self._adelante(raiz)
@@ -334,6 +334,8 @@ class DriverWindows:
                 time.sleep(0.04)
         except (comtypes.COMError, win32gui.error) as err:
             raise NoSeToco(f"la ventana cambió ({err})")
+        if not con_clic:
+            return raiz
         self.clic(e)                                   # hay controles que solo toman el foco con un clic
         time.sleep(0.1)
         return raiz
@@ -420,13 +422,13 @@ class DriverWindows:
             opciones = caja.item_texts()
             if opcion not in opciones:
                 raise self._sin_opcion(opcion, opciones)
-            self._adelante(self._raiz(com))
+            self._enfocar(e, con_clic=False)           # muchos programas validan un campo cuando el foco pasa al siguiente
             if caja.selected_index() != opciones.index(opcion):
                 caja.select(opciones.index(opcion))
             if caja.selected_index() != opciones.index(opcion):
                 raise RuntimeError(f"no quedó elegida «{opcion}»")
             return
-        self._adelante(self._raiz(com))
+        self._enfocar(e, con_clic=False)
         abrir = self._patron(com, EXPANDIR, "IUIAutomationExpandCollapsePattern")
         if abrir and abrir.CurrentExpandCollapseState == 0:
             abrir.Expand()
@@ -456,6 +458,7 @@ class DriverWindows:
         return ErrorTarea("sin_opcion", f"No existe la opción «{opcion}». Hay: {', '.join(o or '' for o in opciones[:12])}", reintentable=False)
 
     def marcar(self, e, valor=True):
+        self._enfocar(e, con_clic=False)
         p = self._patron(e.com, ALTERNAR, "IUIAutomationTogglePattern")
         if p:
             for _ in range(3):                         # algunas casillas tienen un tercer estado

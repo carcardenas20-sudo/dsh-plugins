@@ -69,8 +69,7 @@ class Grabadora:
             x, y = win32api.GetCursorPos()
             if not self._visto or (x, y) != self._visto["en"] or time.monotonic() - self._visto["hora"] > 0.4:
                 com = self.driver.en_punto(x, y)
-                r = com.CurrentBoundingRectangle
-                self._visto = {"en": (x, y), "hora": time.monotonic(), "sel": self.driver.describir(com), "caja": (r.left, r.top, r.right, r.bottom)}
+                self._visto = {"en": (x, y), "hora": time.monotonic(), "sel": self.driver.describir(com)}
             if self._campo:
                 self._campo["valor"] = self.driver._valor(self._campo["com"])
         except Exception:
@@ -78,7 +77,7 @@ class Grabadora:
 
     def _clic(self, x, y, boton, hora):
         v = self._visto
-        if v and v["caja"][0] <= x < v["caja"][2] and v["caja"][1] <= y < v["caja"][3] and abs(v["hora"] - hora) < 1.5:
+        if v and abs(v["en"][0] - x) <= 4 and abs(v["en"][1] - y) <= 4 and abs(v["hora"] - hora) < 1.5:
             sel = v["sel"]
         else:
             sel = self.driver.describir(self.driver.en_punto(x, y))
@@ -133,6 +132,9 @@ class Grabadora:
         c, self._campo = self._campo, None
         if not c:
             return
+        # El clic previo en ese mismo campo sobra: 'escribir' ya lo enfoca.
+        if self.pasos and self.pasos[-1]["accion"] == "clic" and self.pasos[-1]["en"] == c["sel"]:
+            self.pasos.pop()
         if c["clave"]:
             self.pasos.append({"accion": "escribir", "en": c["sel"], "texto": "{secreto:clave}"})
             return
@@ -143,9 +145,6 @@ class Grabadora:
         valor = valor if valor is not None else c["valor"]
         if valor is None or c["tipo"] not in _ESCRIBIBLES:
             return
-        # El clic previo en ese mismo campo sobra: 'escribir' ya lo enfoca.
-        if self.pasos and self.pasos[-1]["accion"] == "clic" and self.pasos[-1]["en"] == c["sel"]:
-            self.pasos.pop()
         self.pasos.append({"accion": "escribir", "en": c["sel"], "texto": valor.replace("{", "{{").replace("}", "}}").replace("\r\n", "\n").replace("\r", "\n")})
 
     def _mandar(self, teclas):

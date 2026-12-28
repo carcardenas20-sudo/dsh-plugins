@@ -168,4 +168,4 @@ def test_no_graba_contrasenas(tmp_path, d):
     while not d.buscar_todos({"ventana": "Entrar a Práctica", "id": "txtClave"}) and time.time() < fin: time.sleep(0.3)
     g = Grabadora(DriverWindows()); g.iniciar(); time.sleep(0.8); d.clic(d.buscar_todos({"ventana": "Entrar a Práctica", "id": "txtClave"})[0]); time.sleep(0.5)
     keyboard.send_keys("SuperClave9"); time.sleep(0.5); g.detener(); REGISTRO.append(str(g.limpios()))
-    assert "SuperClave9" not in str(g.pasos) and g.limpios()[-1]["texto"] == "{secreto:clave}"
+    assert g.limpios() == [{"accion": "escribir", "en": {"ventana": "Entrar a Práctica", "id": "txtClave", "tipo": "Edit"}, "texto": "{secreto:clave}"}]

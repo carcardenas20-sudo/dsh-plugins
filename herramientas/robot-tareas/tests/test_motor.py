@@ -237,3 +237,11 @@ def test_llaves_que_no_son_datos(tmp_path):
     assert f.campos("x") == ["doc"]
     p = Programa(); p.d.pantalla.append(VentanaFalsa(V))
     m = Motor(p.d, f.leer("x"), tiempo=0.1, intervalo=0.01, asentar=0); m.preparar(); assert m.ejecutar({"doc": "1234"}) == {}
+
+
+def test_la_causa_es_el_dialogo_y_no_el_numero_vacio():
+    p = Programa(); p.guardar = lambda d: p.dialogo(V, "Supera el cupo", ("Sí", "No"))
+    m = motor(p, {**FLUJO, "pasos": FLUJO["pasos"][:3] + [{**FLUJO["pasos"][3], "tiempo_valor": 0.05}, {"accion": "validar", "valor": "{numero}"}]})
+    with pytest.raises(ErrorTarea) as e:
+        m.ejecutar({"cliente": "Ana"})
+    assert e.value.codigo == "dialogo_desconocido" and "cupo" in e.value.mensaje and m.comprometida
