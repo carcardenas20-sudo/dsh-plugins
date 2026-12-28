@@ -52,5 +52,15 @@ trabaja = [i for i, l in pids() if "--trabajar" in l]; assert len(trabaja) == 1,
 subprocess.run(["taskkill", "/PID", trabaja[0], "/F"], check=True, capture_output=True)
 esperar(lambda: [i for i, l in pids() if "--trabajar" in l and i != trabaja[0]])
 esperar(lambda: api("estado")["situacion"] == "esperando"); print("se cayó, se levantó solo y siguió trabajando")
+antes = api("estado")["conteo"]["hecha"]
+api("agregar", {"flujo": "practica", "datos": {"cliente": f"Cliente {time.time()}", "valor": "1500", "tipo": "Contado"}})
+t = esperar(lambda: [t for t in api("tareas") if t["estado"] not in ("pendiente", "en_proceso")], 90)[0]
+assert t["estado"] == "hecha" and t["resultado"]["numero"].startswith("FP-"), (t, registro()); print("hizo una tarea completa:", t["resultado"])
+api("agregar", {"flujo": "practica", "datos": {"cliente": f"Grande {time.time()}", "valor": "5000000", "tipo": "Contado"}})
+a = esperar(lambda: api("estado")["ayuda"], 60); print("pidió ayuda:", a["error"], a["sugerida"])
+api("ensenar", {"regla": a["sugerida"], "general": False, "despues": "hecha"}); esperar(lambda: api("estado")["situacion"] == "esperando" and api("estado")["conteo"]["hecha"] == antes + 2)
+api("agregar", {"flujo": "practica", "datos": {"cliente": f"Otra {time.time()}", "valor": "7000000", "tipo": "Contado"}})
+esperar(lambda: api("estado")["conteo"]["hecha"] == antes + 3, 60); print("aprendió: la siguiente la hizo sola")
+subprocess.run(["taskkill", "/IM", "Practica.exe", "/F"], capture_output=True)
 api("inicio_windows", {"si": True}); assert api("config")["inicio_windows"]; api("inicio_windows", {"si": False}); assert not api("config")["inicio_windows"]
 subprocess.run(["taskkill", "/IM", "RobotDeTareas.exe", "/F"], capture_output=True); registro(); print("todo bien")

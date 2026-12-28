@@ -96,6 +96,24 @@ def armar(carpeta, driver=None, almacen=None, notificar=None, **opciones):
                  notificar=notificar, **opciones)
 
 
+def instalar_practica(robot):
+    """La primera vez deja listo el flujo del programa de práctica, para probar sin configurar nada."""
+    marca = os.path.join(robot.carpeta, "practica.listo")
+    base = os.path.join(os.path.dirname(sys.executable), "practica")
+    receta, programa = os.path.join(base, "practica.json"), os.path.join(base, "Practica.exe")
+    if os.path.exists(marca) or not (os.path.exists(receta) and os.path.exists(programa)):
+        return
+    try:
+        flujo = leer_json(receta, None)
+        flujo["inicio"][0]["programa"] = programa
+        if "practica" not in robot.flujos.nombres():
+            robot.flujos.guardar("practica", flujo)
+            robot.secretos.guardar("practica", "1234")
+        open(marca, "w").close()
+    except Exception:
+        logging.exception("práctica")
+
+
 def trabajar(carpeta, abrir, en_pausa):
     from .grabadora import Grabadora
     from .panel import Panel
@@ -111,6 +129,7 @@ def trabajar(carpeta, abrir, en_pausa):
         except Exception:
             logging.info("aviso: %s — %s", titulo, texto)
     robot = armar(carpeta, notificar=notificar)
+    instalar_practica(robot)
     if en_pausa:
         robot.pausar("El robot se cayó varias veces seguidas. Revisa el registro antes de iniciarlo.")
     import ctypes

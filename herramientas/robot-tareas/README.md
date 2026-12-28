@@ -10,12 +10,12 @@ Repite trabajo en programas de Windows: abre, inicia sesión, hace clic, escribe
 
 ## Primera prueba, con el programa de práctica
 
-Hazla antes de tocar tu programa de verdad. En la carpeta `practica` hay un programa de facturas falso con inicio de sesión y diálogos que salen a veces.
+Hazla antes de tocar tu programa de verdad. El robot trae un programa de facturas falso, con inicio de sesión y diálogos que salen a veces, y el flujo `practica` ya instalado.
 
-1. **Configuración → Contraseñas de tus programas.** Nombre: `practica`. Contraseña: `1234`. **Guardar contraseña**.
-2. **Flujos → Crear flujo → Ver como código.** Borra lo que hay y pega el contenido de `practica\practica.json`. Cambia `"programa": "Practica.exe"` por la ruta completa, con doble barra: `"C:\\RobotDeTareas\\practica\\Practica.exe"`. Arriba ponle el nombre `practica` y dale **Guardar**.
-3. **Tareas → Agregar tarea.** Cliente `Ana`, valor `1500`, tipo `Contado`. Agrega otra con valor `5000000` y tipo `Crédito`.
-4. **Inicio → Iniciar.** Suelta el mouse. La segunda tarea saca un diálogo que el robot no conoce: se detiene, te lo muestra y tú le enseñas qué botón dar.
+1. **Tareas → Agregar tarea.** Flujo `practica`, cliente `Ana`, valor `1500`, tipo `Contado`.
+2. Agrega otra: cliente `Luis`, valor `5000000`, tipo `Crédito`.
+3. **Inicio → Iniciar**, y suelta el mouse. La primera la hace completa. En la segunda sale un diálogo que no conoce: se detiene, te lo muestra y tú le enseñas qué botón dar.
+4. Agrega una tercera con valor `7000000`. Esa ya la hace sin preguntar.
 
 ## Armar tu propio flujo
 

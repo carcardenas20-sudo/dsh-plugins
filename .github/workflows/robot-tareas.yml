@@ -41,8 +41,6 @@ jobs:
         run: python -m pytest -v -rA -p no:faulthandler tests/test_windows.py
       - name: Armar el .exe
         run: python -m PyInstaller --noconfirm RobotDeTareas.spec
-      - name: Probar el .exe
-        run: python tests/prueba_exe.py dist/RobotDeTareas/RobotDeTareas.exe ${{ runner.temp }}\robot
       - name: Reunir
         shell: pwsh
         run: |
@@ -50,5 +48,9 @@ jobs:
           Copy-Item practica/Practica.exe, flujos/practica.json dist/RobotDeTareas/practica/
           Copy-Item supabase/supabase.sql, google-sheets/Codigo.gs dist/RobotDeTareas/base-de-datos/
           if (Test-Path README.md) { Copy-Item README.md dist/RobotDeTareas/LEEME.md }
+      - name: Probar el .exe
+        run: python tests/prueba_exe.py dist/RobotDeTareas/RobotDeTareas.exe ${{ runner.temp }}\robot
+      - run: Remove-Item dist/RobotDeTareas/practica/*.csv -ErrorAction SilentlyContinue
+        shell: pwsh
       - uses: actions/upload-artifact@v4
         with: { name: RobotDeTareas, path: herramientas/robot-tareas/dist/RobotDeTareas }
