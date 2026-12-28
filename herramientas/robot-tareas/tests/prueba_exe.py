@@ -28,9 +28,8 @@ def esperar(f, segundos=40):
 
 
 def pids():
-    s = subprocess.run(["wmic", "process", "where", "name='RobotDeTareas.exe'", "get", "ProcessId,CommandLine", "/format:csv"], capture_output=True, text=True)
-    if s.returncode or "RobotDeTareas" not in s.stdout:
-        s = subprocess.run(["powershell", "-c", "Get-CimInstance Win32_Process -Filter \"name='RobotDeTareas.exe'\" | % { $_.CommandLine + ',' + $_.ProcessId }"], capture_output=True, text=True)
+    s = subprocess.run(["powershell", "-NoProfile", "-c", "Get-CimInstance Win32_Process -Filter \"name='RobotDeTareas.exe'\" | % { $_.CommandLine + ',' + $_.ProcessId }"],
+                       capture_output=True, text=True)
     return [(l.rsplit(",", 1)[1].strip(), l) for l in s.stdout.splitlines() if "RobotDeTareas.exe" in l]
 
 
