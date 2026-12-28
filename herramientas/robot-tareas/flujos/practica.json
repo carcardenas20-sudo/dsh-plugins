@@ -1,0 +1,25 @@
+{
+  "inicio": [
+    { "accion": "abrir", "programa": "Practica.exe", "ventana": "Entrar a Práctica" },
+    { "accion": "escribir", "en": { "ventana": "Entrar a Práctica", "id": "txtUsuario" }, "texto": "demo" },
+    { "accion": "escribir", "en": { "ventana": "Entrar a Práctica", "id": "txtClave" }, "texto": "{secreto:practica}" },
+    { "accion": "clic", "en": { "ventana": "Entrar a Práctica", "id": "btnEntrar" } }
+  ],
+  "listo": { "ventana": "Facturación de práctica", "id": "btnNuevo" },
+  "pasos": [
+    { "accion": "clic", "en": { "ventana": "Facturación de práctica", "id": "btnNuevo" } },
+    { "accion": "escribir", "en": { "ventana": "Facturación de práctica", "id": "txtCliente" }, "texto": "{cliente}" },
+    { "accion": "escribir", "en": { "ventana": "Facturación de práctica", "id": "txtValor" }, "texto": "{valor}" },
+    { "accion": "seleccionar", "en": { "ventana": "Facturación de práctica", "id": "cboTipo" }, "opcion": "{tipo}" },
+    { "accion": "clic", "en": { "ventana": "Facturación de práctica", "id": "btnGuardar" }, "confirma": true },
+    { "accion": "leer", "en": { "ventana": "Facturación de práctica", "id": "lblNumero" }, "guardar": "numero" },
+    { "accion": "validar", "valor": "{numero}", "patron": "FP-\\d+", "mensaje": "No apareció el número de la factura." }
+  ],
+  "recuperar": [
+    { "accion": "cerrar_programa", "proceso": "Practica.exe" }
+  ],
+  "vigilantes": [
+    { "ventana": "Actualización disponible", "accion": "clic", "boton": "Más tarde" },
+    { "ventana": "Facturación de práctica", "contiene": "ya existe", "accion": "saltar_tarea", "motivo": "El cliente ya existía" }
+  ]
+}

@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Robot de tareas</title><link rel="icon" href="data:,">
+<style>
+:root{--f:#f6f7f7;--c:#fff;--t:#17201f;--s:#5b6766;--b:#dde3e2;--p:#0f766e;--pt:#fff;--r:#b42318;--a:#a15c07;--v:#147a3f;--rf:#fdecea;--af:#fff4e0;--vf:#e6f5ec;--m:ui-monospace,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--f:#101514;--c:#19201f;--t:#e7eeec;--s:#9babA8;--b:#2c3735;--p:#2dd4bf;--pt:#06201d;--r:#ff8a7d;--a:#f5b45a;--v:#6fd79a;--rf:#3a1c19;--af:#38290f;--vf:#14301f}}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--f);color:var(--t);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+header{background:var(--c);border-bottom:1px solid var(--b);position:sticky;top:0;z-index:5}header>div,main{max-width:1080px;margin:auto;padding:0 20px}
+header>div{display:flex;align-items:center;gap:20px;flex-wrap:wrap}h1{font-size:16px;margin:14px 0}h2{font-size:20px;margin:26px 0 12px}h3{font-size:15px;margin:0 0 8px}
+nav{display:flex;gap:2px;flex-wrap:wrap}nav button{border:0;background:none;padding:14px 11px;color:var(--s);border-bottom:2px solid transparent;border-radius:0}nav button[aria-current=page]{color:var(--t);border-color:var(--p);font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--b);background:var(--c);border-radius:7px;padding:6px 13px}button:hover{border-color:var(--p)}button:disabled{opacity:.5;cursor:default}
+button.p{background:var(--p);color:var(--pt);border-color:var(--p);font-weight:600}button.r{color:var(--r)}button.x{padding:3px 8px;font-size:13px}:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+input,select,textarea{border:1px solid var(--b);background:var(--c);border-radius:7px;padding:7px 10px;width:100%}input[type=checkbox]{width:auto;margin:0 7px 0 0}textarea{font-family:var(--m);font-size:13px;min-height:320px;resize:vertical}
+label{display:block;font-size:13px;color:var(--s);margin-bottom:10px}label input,label select{margin-top:3px;color:var(--t);font-size:15px}label.c{color:var(--t);font-size:15px}label.c input{margin-top:0}
+.k{background:var(--c);border:1px solid var(--b);border-radius:10px;padding:16px 18px;margin-bottom:14px}.f{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 16px}.e{margin-left:auto}
+.n{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:14px}.n button{text-align:left;padding:12px 15px}.n b{display:block;font-size:25px;line-height:1.2;font-variant-numeric:tabular-nums}.n span{color:var(--s);font-size:13px}
+.s{color:var(--s);font-size:13px}.ayuda{border-color:var(--a);background:var(--af)}.mal{color:var(--r)}.aviso{color:var(--a);font-size:13px}pre{font:12.5px/1.65 var(--m);margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:380px;overflow:auto}
+table{border-collapse:collapse;width:100%}th{text-align:left;font-size:13px;color:var(--s);font-weight:500}td,th{padding:9px 8px;border-bottom:1px solid var(--b);vertical-align:top}td{overflow-wrap:anywhere}tr.i{cursor:pointer}tr.i:hover{background:var(--f)}.t{overflow-x:auto}
+.b{display:inline-block;border-radius:99px;padding:1px 9px;font-size:13px;background:var(--f);white-space:nowrap}.hecha{background:var(--vf);color:var(--v)}.error{background:var(--rf);color:var(--r)}.atencion{background:var(--af);color:var(--a)}
+img.cap{max-width:100%;border:1px solid var(--b);border-radius:7px;margin-top:10px}dialog{border:1px solid var(--b);border-radius:12px;background:var(--c);color:var(--t);width:min(760px,94vw);padding:20px 22px;max-height:90vh}dialog>button.p{margin-top:12px}dialog::backdrop{background:#0008}
+.paso{border:1px solid var(--b);border-radius:8px;padding:9px 12px;margin-bottom:7px;background:var(--c)}.paso .f{gap:6px}.paso.guarda{border-color:var(--p);border-width:2px}.num{color:var(--s);width:22px;font-variant-numeric:tabular-nums}
+#aviso{position:fixed;inset:auto auto 18px 50%;margin:0;border:0;transform:translateX(-50%);background:var(--t);color:var(--f);padding:10px 18px;border-radius:9px;max-width:90vw;z-index:2147483647;white-space:pre-wrap}#aviso:empty{display:none}
+</style></head><body>
+<header><div><h1>Robot de tareas</h1><nav id="nav"></nav></div></header><main id="m"></main><div id="aviso" role="status" popover="manual"></div>
+<script nonce="__NONCE__">
+'use strict'
+const $ = s => document.querySelector(s)
+const h = (t, a = {}, ...hijos) => {
+  const e = document.createElement(t)
+  for (const k in a) k.startsWith('on') ? e.addEventListener(k.slice(2), a[k]) : k in e && k !== 'list' ? e[k] = a[k] : a[k] != null && e.setAttribute(k, a[k])
+  e.append(...hijos.flat(9).filter(x => x != null && x !== false)); return e
+}
+const poner = (e, ...c) => e.replaceChildren(...c.flat(9).filter(x => x != null && x !== false))
+let tAviso
+const avisar = t => { const a = $('#aviso'); a.textContent = t; try { a.hidePopover(); a.showPopover() } catch {} clearTimeout(tAviso); tAviso = setTimeout(() => { a.textContent = ''; try { a.hidePopover() } catch {} }, 6000) }
+async function api (ruta, cuerpo) {
+  let r, j
+  try {
+    r = await fetch('api/' + ruta, cuerpo === undefined ? {} : { method: 'POST', body: JSON.stringify(cuerpo) }); j = await r.json()
+  } catch { throw new Error('El robot no responde. ¿Está abierto?') }
+  if (j.error) throw new Error(j.error)
+  return j.valor
+}
+// Todo botón se apaga mientras trabaja: un doble clic no manda dos veces.
+const bot = (texto, f, clase = '', a = {}) => h('button', { type: 'button', className: clase, ...a, onclick: async ev => { const b = ev.currentTarget; b.disabled = true; try { await f(ev) } catch (e) { avisar(e.message) } finally { b.disabled = false } } }, texto)
+const ESTADOS = { pendiente: 'Pendientes', en_proceso: 'En proceso', hecha: 'Hechas', saltada: 'Saltadas', error: 'Con error', atencion: 'Por revisar' }
+const UNO = { pendiente: 'Pendiente', en_proceso: 'En proceso', hecha: 'Hecha', saltada: 'Saltada', error: 'Error', atencion: 'Por revisar' }
+const SITUA = { pausado: 'En pausa', esperando: 'Listo, esperando tareas', trabajando: 'Trabajando', fuera_de_horario: 'Fuera de horario', pantalla_bloqueada: 'Pantalla bloqueada', sin_conexion: 'Sin conexión con la base', esperando_ayuda: 'Necesita tu ayuda' }
+const DIAS = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom']
+const campo = (t, a = {}, ayuda) => { const i = h(a.opciones ? 'select' : 'input', { ...a, opciones: undefined }, (a.opciones || []).map(o => { const [v, t] = Array.isArray(o) ? o : [o, o]; return h('option', { value: v, selected: v === a.value }, t) })); const l = h('label', {}, t, i, ayuda && h('span', { className: 's' }, ayuda)); l.i = i; return l }
+const casilla = (t, si) => { const i = h('input', { type: 'checkbox', checked: !!si }); const l = h('label', { className: 'c' }, i, t); l.i = i; return l }
+const datosTexto = d => Object.entries(d || {}).map(([k, v]) => `${k}: ${v}`).join(' · ')
+const cuando = v => { if (!v) return ''; const d = new Date(typeof v === 'number' ? v * 1000 : v); return isNaN(d) ? '' : d.toLocaleString('es-CO', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) }
+const ventana = (titulo, ...c) => { const d = h('dialog', { onclose: () => d.remove() }, h('div', { className: 'f' }, h('h3', {}, titulo), bot('Cerrar', () => d.close(), 'x e')), ...c); document.body.append(d); d.showModal(); return d }
+const confirmar = t => new Promise(r => { const d = ventana('¿Seguro?', h('p', {}, t), h('div', { className: 'f' }, bot('Sí', () => { r(true); d.close() }, 'p'), bot('No', () => d.close()))); d.addEventListener('close', () => r(false)) })
+const envio = () => crypto.randomUUID()
+
+const VISTAS = { Inicio: inicio, Tareas: tareas, Flujos: flujos, Reglas: reglas, Horario: horario, Configuración: config }
+let vista = 'Inicio', cadaSegundo = null, sucio = false
+async function ir (v, ...a) {
+  if (sucio && !await confirmar('Hay cambios sin guardar. ¿Salir sin guardarlos?')) return
+  sucio = false; vista = v; cadaSegundo = null
+  poner($('#nav'), ...Object.keys(VISTAS).map(n => bot(n, () => ir(n), '', { 'aria-current': n === v ? 'page' : null })))
+  const m = $('#m'); poner(m, h('p', { className: 's' }, 'Cargando…'))
+  try { const c = await VISTAS[v](...a); if (vista === v) poner(m, ...c) } catch (e) { poner(m, h('p', { className: 'mal' }, e.message), bot('Volver a intentar', () => ir(v, ...a))) }
+}
+onbeforeunload = e => { if (sucio) e.preventDefault() }
+
+// ---------- Inicio
+async function inicio () {
+  const caja = h('div', { className: 'k' }), nums = h('div', { className: 'n' }), ayuda = h('div'), reg = h('pre', { tabIndex: 0 }), firma = {}
+  const si = (k, v, f) => { const t = JSON.stringify(v); if (firma[k] !== t) { firma[k] = t; f() } }
+  const pintar = async () => {
+    const e = await api('estado')
+    si('c', [e.activo, e.situacion, e.motivo, e.actual, e.por_avisar], () => poner(caja, 
+      h('div', { className: 'f' }, h('div', {}, h('b', {}, SITUA[e.situacion] || e.situacion), e.actual && h('div', { className: 's' }, `${e.actual.flujo} — ${datosTexto(e.actual.datos)}`)),
+        h('span', { className: 'e' }), !e.activo ? bot('Iniciar', () => api('robot', { que: 'iniciar' }).then(pintar), 'p') : bot('Pausar al terminar esta', () => api('robot', { que: 'pausar' }).then(pintar)),
+        e.actual && bot('Detener ya', () => api('robot', { que: 'detener' }).then(pintar), 'r')),
+      e.motivo && h('p', { className: 'aviso' }, e.motivo), e.por_avisar > 0 && h('p', { className: 'aviso' }, `${e.por_avisar} resultado(s) esperando internet para guardarse.`)))
+    si('n', e.conteo, () => poner(nums, ...(e.conteo.sin_conexion ? [h('p', { className: 'mal' }, e.conteo.sin_conexion)] : Object.keys(ESTADOS).map(k => h('button', { onclick: () => ir('Tareas', k) }, h('b', {}, String(e.conteo[k])), h('span', {}, ESTADOS[k]))))))
+    si('a', e.ayuda, () => poner(ayuda, ...(e.ayuda ? [tarjetaAyuda(e.ayuda, pintar)] : [])))
+    si('r', e.lineas.at(-1)?.n, () => { const abajo = reg.scrollHeight - reg.scrollTop - reg.clientHeight < 40; reg.textContent = e.lineas.map(l => `${l.hora}  ${l.texto}`).join('\n') || 'Todavía no ha hecho nada.'; if (abajo) reg.scrollTop = reg.scrollHeight })
+  }
+  await pintar(); cadaSegundo = pintar
+  return [h('h2', {}, 'Estado'), ayuda, caja, nums, h('h2', {}, 'Lo que va haciendo'), h('div', { className: 'k' }, reg)]
+}
+function tarjetaAyuda (a, listo) {
+  const d = a.detalle || {}, s = a.sugerida
+  const accion = campo('¿Qué hago cuando salga?', { opciones: [['clic', 'Darle a un botón y seguir'], ['saltar_tarea', 'Cerrarlo y saltar la tarea'], ['fallar', 'Cerrarlo y marcar la tarea con error'], ['cerrar', 'Cerrarlo y seguir']] })
+  const boton = campo('Botón', { opciones: d.botones?.length ? d.botones : [''] })
+  const contiene = campo('Lo reconozco porque dice', { value: s.contiene || '' }, 'Deja solo la parte que siempre es igual, sin números ni nombres.')
+  const general = casilla('Vale para todos los flujos', false)
+  const despues = campo('Y con esta tarea', { opciones: a.comprometida ? [['', 'Dejarla por revisar'], ['hecha', 'Sí quedó hecha'], ['reintentar', 'No quedó: repetirla']] : [['reintentar', 'Volver a hacerla'], ['descartar', 'Saltarla']] })
+  const enviar = regla => api('ensenar', { regla, general: general.i.checked, despues: despues.i.value }).then(() => { avisar(regla ? 'Aprendido. Sigo.' : 'Sigo.'); return listo() })
+  return h('div', { className: 'k ayuda' }, h('h3', {}, 'Salió un diálogo que no conozco'), h('p', {}, h('b', {}, d.titulo || '(sin título)'), h('br'), (d.textos || []).join(' ')),
+    h('p', { className: 's' }, `Estaba haciendo ${a.flujo} — ${datosTexto(a.datos)}`), a.comprometida && h('p', { className: 'mal' }, 'Ojo: ya había dado clic en guardar. Mira en el programa si quedó hecha antes de repetirla.'),
+    h('div', { className: 'g' }, accion, boton, contiene, despues), general,
+    h('div', { className: 'f' }, bot('Aprender y seguir', () => { const r = { ...s, accion: accion.i.value }; delete r.boton; delete r.contiene; if (contiene.i.value.trim()) r.contiene = contiene.i.value.trim(); if (r.accion !== 'cerrar' && boton.i.value) r.boton = boton.i.value; return enviar(r) }, 'p'), bot('Ya lo atendí yo, sigue', () => enviar(null))),
+    a.captura && h('img', { className: 'cap', src: 'captura/' + a.captura, alt: 'Pantalla en ese momento' }))
+}
+
+// ---------- Tareas
+async function tareas (estado = '') {
+  const cuerpo = h('tbody'), f = campo('Ver', { opciones: [['', 'Todas'], ...Object.entries(ESTADOS)], value: estado }), b = campo('Buscar', { type: 'search' })
+  let turno = 0
+  const pintar = async () => {
+    const yo = ++turno, l = await api('tareas?' + new URLSearchParams({ estado: f.i.value, buscar: b.i.value })); if (yo !== turno) return
+    poner(cuerpo, ...l.map(t => h('tr', { className: 'i', tabIndex: 0, onclick: () => ver(t, pintar), onkeydown: e => e.key === 'Enter' && ver(t, pintar) }, h('td', {}, h('span', { className: 'b ' + t.estado }, UNO[t.estado] || t.estado)), h('td', {}, t.flujo), h('td', {}, datosTexto(t.datos)), h('td', { className: 's' }, t.error || datosTexto(t.resultado)), h('td', { className: 's' }, cuando(t.actualizada)))))
+    if (!l.length) cuerpo.append(h('tr', {}, h('td', { colSpan: 5, className: 's' }, 'No hay tareas aquí. Agrega una o importa un Excel.')))
+  }
+  let e; f.i.onchange = () => pintar().catch(x => avisar(x.message)); b.i.oninput = () => { clearTimeout(e); e = setTimeout(() => pintar().catch(x => avisar(x.message)), 300) }
+  await pintar()
+  return [h('div', { className: 'f' }, h('h2', {}, 'Tareas'), h('span', { className: 'e' }), bot('Actualizar', pintar), bot('Importar Excel o CSV', () => importar(pintar)), bot('Agregar tarea', () => agregar(pintar), 'p')),
+    h('div', { className: 'g' }, f, b), h('div', { className: 'k t' }, h('table', {}, h('thead', {}, h('tr', {}, ['Estado', 'Flujo', 'Datos', 'Resultado', 'Cuándo'].map(x => h('th', {}, x)))), cuerpo))]
+}
+async function ver (t, listo) {
+  const x = await api('falla?id=' + encodeURIComponent(t.id)).catch(() => null)
+  const hacer = que => async () => { if (que === 'reintentar' && (t.estado === 'hecha' || t.estado === 'atencion') && !await confirmar('Si la tarea sí había quedado hecha, repetirla la duplica. ¿La repito?')) return; await api('tarea', { id: t.id, que }); d.close(); await listo() }
+  const d = ventana(`${t.flujo} — ${UNO[t.estado]}`, h('table', {}, Object.entries(t.datos).map(([k, v]) => h('tr', {}, h('th', {}, k), h('td', {}, String(v)))), Object.entries(t.resultado || {}).map(([k, v]) => h('tr', {}, h('th', {}, k + ' (leído)'), h('td', {}, String(v))))),
+    t.error && h('p', { className: t.estado === 'hecha' ? 's' : 'mal' }, t.error), h('p', { className: 's' }, `Intentos: ${t.intentos} de ${t.max_intentos}`),
+    t.estado !== 'en_proceso' && h('div', { className: 'f' }, t.estado !== 'pendiente' && bot('Repetir', hacer('reintentar')), t.estado !== 'hecha' && bot('Marcar como hecha', hacer('hecha')), t.estado !== 'saltada' && t.estado !== 'hecha' && bot('Descartar', hacer('descartar'), 'r')),
+    x?.captura && h('img', { className: 'cap', src: 'captura/' + x.captura, alt: 'Pantalla cuando falló' }), x?.registro?.length && h('details', {}, h('summary', {}, 'Qué alcanzó a hacer'), h('pre', {}, x.registro.join('\n'))))
+}
+async function elegirFlujo () { const l = (await api('flujos')).filter(f => !f.error); if (!l.length) throw new Error('Primero crea un flujo.'); return l }
+async function agregar (listo) {
+  const l = await elegirFlujo(), g = h('div', { className: 'g' }), f = campo('Flujo', { opciones: l.map(x => x.nombre) }), id = envio()
+  let cs; const pintar = () => { cs = l.find(x => x.nombre === f.i.value).campos.map(n => [n, campo(n)]); poner(g, ...cs.map(c => c[1])) }; f.i.onchange = pintar; pintar()
+  const urgente = casilla('Hacerla de primera', false)
+  const d = ventana('Agregar tarea', f, g, urgente, bot('Agregar', async () => { await api('agregar', { flujo: f.i.value, datos: Object.fromEntries(cs.map(([n, c]) => [n, c.i.value])), prioridad: urgente.i.checked ? 10 : 0, envio: id }); d.close(); avisar('Agregada.'); await listo() }, 'p'))
+}
+async function importar (listo) {
+  const l = await elegirFlujo(), a = campo('Archivo (.xlsx o .csv)', { type: 'file', accept: '.xlsx,.xlsm,.csv,.txt' }), f = campo('Flujo', { opciones: l.map(x => x.nombre) }), previa = h('div', { className: 't' })
+  const clave = campo('Columna que identifica cada fila (opcional)', { opciones: [['', 'Ninguna']] }, 'Por ejemplo, el número de factura. Así nunca se hace dos veces la misma, aunque venga en otro archivo.'), otra = casilla('Permitir repetir un archivo que ya importé', false), id = envio()
+  let contenido
+  a.i.onchange = async () => {
+    try {
+      const x = a.i.files[0]; if (!x) return; if (x.size > 18e6) throw new Error('El archivo pasa de 18 MB. Pártelo en varios.')
+      contenido = await new Promise((r, j) => { const l = new FileReader(); l.onload = () => r(l.result.split(',')[1] || ''); l.onerror = () => j(new Error('No pude leer el archivo.')); l.readAsDataURL(x) })
+      const v = await api('importar', { mirar: true, archivo: x.name, contenido })
+      poner(previa, h('p', { className: 's' }, `${v.total} filas. Las primeras:`), h('table', {}, h('tr', {}, v.titulos.map(t => h('th', {}, t))), v.filas.map(r => h('tr', {}, r.map(c => h('td', {}, c))))))
+      poner(clave.i, h('option', { value: '' }, 'Ninguna'), ...v.titulos.filter(Boolean).map(t => h('option', {}, t)))
+    } catch (e) { contenido = null; poner(previa, h('p', { className: 'mal' }, e.message)) }
+  }
+  const d = ventana('Importar tareas', h('p', { className: 's' }, 'La primera fila lleva los títulos, iguales a los datos que pide el flujo. Cada fila es una tarea.'), a, f, clave, otra, previa, bot('Importar', async () => { if (!contenido) throw new Error('Elige un archivo.'); const r = await api('importar', { archivo: a.i.files[0].name, contenido, flujo: f.i.value, columna_clave: clave.i.value, otra_vez: otra.i.checked, envio: id }); d.close(); avisar(`${r.nuevas} tareas nuevas.` + (r.repetidas ? ` ${r.repetidas} ya estaban y no se repitieron.` : '')); await listo() }, 'p'))
+}
+
+// ---------- Flujos
+const PASOS = {
+  clic: ['Clic', 'en'], escribir: ['Escribir', 'en', 'texto'], teclas: ['Teclas', 'teclas', 'ventana'], seleccionar: ['Elegir opción', 'en', 'opcion'], marcar: ['Marcar casilla', 'en'], esperar: ['Esperar a que aparezca', 'en'],
+  esperar_que_desaparezca: ['Esperar a que se vaya', 'en'], esperar_ventana: ['Esperar ventana', 'ventana'], leer: ['Leer', 'en', 'guardar'], validar: ['Comprobar', 'valor', 'patron', 'igual', 'mensaje'], pausa: ['Pausa', 'segundos'], abrir: ['Abrir programa', 'programa', 'argumentos', 'ventana'],
+  cerrar_ventana: ['Cerrar ventana', 'ventana'], cerrar_programa: ['Cerrar programa', 'proceso'], guardar: ['Guardar dato', 'guardar', 'valor'], saltar: ['Saltar la tarea', 'motivo'], fallar: ['Marcar error', 'mensaje'], captura: ['Tomar captura', 'nombre'], si: ['Si…', 'existe'], repetir_hasta: ['Repetir hasta que aparezca', 'existe']
+}
+const ROT = { texto: 'Texto', teclas: 'Teclas ({ENTER}, ^s = Ctrl+S)', ventana: 'Título de la ventana', opcion: 'Opción', guardar: 'Guardar con el nombre', valor: 'Valor', patron: 'Debe cumplir (expresión)', igual: 'Debe ser igual a', mensaje: 'Mensaje', segundos: 'Segundos', programa: 'Ruta del programa', argumentos: 'Argumentos', proceso: 'Proceso (programa.exe)', motivo: 'Motivo', nombre: 'Nombre', id: 'id', tipo: 'Tipo', clase: 'Clase', indice: 'Posición (0, 1, 2…)' }
+const elem = s => s ? `«${s.nombre || s.id || s.tipo || s.clase || '?'}»` + (s.ventana ? ` en «${s.ventana}»` : '') : ''
+const resumen = p => ({ escribir: () => `${elem(p.en)} ← ${p.texto}`, seleccionar: () => `${elem(p.en)} ← ${p.opcion}`, leer: () => `${elem(p.en)} → {${p.guardar}}`, teclas: () => `${p.teclas} en ${p.en ? elem(p.en) : '«' + p.ventana + '»'}`, si: () => p.existe ? `aparece ${elem(p.existe)} (${p.entonces?.length || 0} pasos)` : `${p.valor} (${p.entonces?.length || 0} pasos)`, repetir_hasta: () => `${elem(p.existe)} (${p.pasos?.length || 0} pasos)` }[p.accion]?.() ?? (p.en ? elem(p.en) : p.ventana || p.programa || p.valor || p.segundos || p.proceso || p.motivo || p.mensaje || ''))
+async function flujos (nombre, nuevo) {
+  if (nombre !== undefined) return editor(nombre, nuevo)
+  const l = await api('flujos')
+  return [h('div', { className: 'f' }, h('h2', {}, 'Flujos'), h('span', { className: 'e' }), bot('Crear flujo', () => ir('Flujos', '', { inicio: [], pasos: [], vigilantes: [] }), 'p')),
+    h('p', { className: 's' }, 'Un flujo es la receta de una tarea: los pasos que el robot repite con los datos de cada fila.'),
+    ...(l.length ? l.map(f => h('div', { className: 'k' }, h('div', { className: 'f' }, h('div', {}, h('b', {}, f.nombre), h('div', { className: f.error ? 'mal' : 's' }, f.error || `${f.pasos} pasos · datos: ${f.campos.join(', ') || 'ninguno'}`)), h('span', { className: 'e' }), !f.error && bot('Probar', () => probar(f)), bot('Editar', () => ir('Flujos', f.nombre)),
+      bot('Borrar', async () => { if (await confirmar(`Se borra el flujo «${f.nombre}».`)) { await api('borrar_flujo', { nombre: f.nombre }); await ir('Flujos') } }, 'r')), (f.avisos || []).map(a => h('p', { className: 'aviso' }, a)))) : [h('div', { className: 'k s' }, 'Aún no hay flujos. Crea uno y usa «Grabar» para armarlo haciéndolo una vez.')])]
+}
+function probar (f) {
+  const cs = f.campos.map(n => [n, campo(n)]), sal = h('div')
+  ventana('Probar ' + f.nombre, h('p', { className: 'aviso' }, 'Es de verdad: si el flujo guarda algo, queda guardado. No toques el mouse mientras corre.'), h('div', { className: 'g' }, cs.map(c => c[1])), bot('Probar ahora', async () => {
+    await api('probar', { nombre: f.nombre, datos: Object.fromEntries(cs.filter(c => c[1].i.value !== '').map(([n, c]) => [n, c.i.value])) }); poner(sal, h('p', { className: 's' }, 'Trabajando…'))
+    for (;;) { await new Promise(r => setTimeout(r, 700)); const e = await api('estado'); if (!e.prueba.lista) continue; const v = e.prueba.valor || {}, mal = e.prueba.error || v.error; poner(sal, h('p', { className: mal ? 'mal' : '' }, mal || 'Terminó bien. ' + datosTexto(v.leidos)), v.captura ? h('img', { className: 'cap', src: 'captura/' + v.captura, alt: '' }) : '', h('pre', {}, e.lineas.slice(-25).map(l => l.texto).join('\n'))); break }
+  }, 'p'), sal)
+}
+async function editor (nombre, nuevo) {
+  const r = nuevo ? { flujo: nuevo } : await api('flujo?nombre=' + encodeURIComponent(nombre)), n = campo('Nombre del flujo', { value: nombre }), cuerpo = h('div')
+  let f = r.flujo, crudo = !f, ta
+  const toca = () => { sucio = true }; n.i.oninput = toca
+  const lista = (titulo, clave, ayuda) => {
+    const c = h('div')
+    const pinta = () => poner(c, h('div', { className: 'f' }, h('h3', {}, titulo), h('span', { className: 'e' }), bot('Grabar', () => grabar(ps => { f[clave] = [...(f[clave] || []), ...ps]; toca(); pinta() })), bot('Agregar paso', () => editarPaso({ accion: 'clic', en: {} }, p => { (f[clave] ||= []).push(p); toca(); pinta() }))), h('p', { className: 's' }, ayuda),
+      ...(f[clave] || []).map((p, i, l) => h('div', { className: 'paso' + (p.confirma ? ' guarda' : '') }, h('div', { className: 'f' }, h('span', { className: 'num' }, i + 1), h('b', {}, PASOS[p.accion]?.[0] || p.accion), h('span', {}, resumen(p)), h('span', { className: 'e' }),
+        clave === 'pasos' && ['clic', 'teclas'].includes(p.accion) && bot(p.confirma ? '✓ Este guarda' : 'Este guarda', () => { p.confirma ? delete p.confirma : p.confirma = true; toca(); pinta() }, 'x', { 'aria-pressed': String(!!p.confirma) }),
+        clave === 'pasos' && p.accion === 'escribir' && !/\{[^{}]+\}/.test(p.texto) && bot('Es un dato', () => dato(p, () => { toca(); pinta() }), 'x'),
+        bot('↑', () => { if (i) { [l[i - 1], l[i]] = [l[i], l[i - 1]]; toca(); pinta() } }, 'x', { 'aria-label': 'Subir' }), bot('↓', () => { if (i < l.length - 1) { [l[i + 1], l[i]] = [l[i], l[i + 1]]; toca(); pinta() } }, 'x', { 'aria-label': 'Bajar' }), bot('Editar', () => editarPaso(p, q => { l[i] = q; toca(); pinta() }), 'x'), bot('Quitar', () => { l.splice(i, 1); toca(); pinta() }, 'x r')))))
+    pinta(); return h('div', { className: 'k' }, c)
+  }
+  const pintar = () => {
+    if (crudo) { ta = h('textarea', { value: f ? JSON.stringify(f, null, 2) : r.texto, spellcheck: false, oninput: toca, 'aria-label': 'Flujo en JSON' }); return poner(cuerpo, ta) }
+    const rep = casilla('Repetirlo no hace daño (solo consulta, no guarda nada)', f.repetible); rep.i.onchange = () => { rep.i.checked ? f.repetible = true : delete f.repetible; toca() }
+    const listo = h('div', { className: 'f' }), pl = () => poner(listo, h('span', {}, 'El programa ya está listo cuando se ve: ', f.listo ? elem(f.listo) : h('i', {}, 'sin definir')), bot('Cambiar', () => editarPaso({ accion: 'esperar', en: f.listo || {} }, p => { f.listo = p.en; toca(); pl() }), 'x'), f.listo && bot('Quitar', () => { delete f.listo; toca(); pl() }, 'x')); pl()
+    poner(cuerpo, lista('1. Dejar el programa listo', 'inicio', 'Abrirlo e iniciar sesión. Se hace una vez, y otra vez si algo falla.'), h('div', { className: 'k' }, listo, h('p', { className: 's' }, 'Con esto el robot sabe si ya entró y no vuelve a iniciar sesión.')),
+      lista('2. Lo que se repite en cada tarea', 'pasos', 'Marca «Es un dato» en lo que cambia de una tarea a otra, y «Este guarda» en el clic que guarda de verdad.'), lista('3. Si algo falla', 'recuperar', 'Cómo volver a la pantalla inicial. Por ejemplo, cerrar el programa para abrirlo limpio.'), h('div', { className: 'k' }, rep), editorReglas(f.vigilantes ||= [], toca, 'Diálogos de este flujo'))
+  }
+  pintar()
+  const leer = () => { if (crudo) { try { f = JSON.parse(ta.value) } catch (e) { throw new Error('El JSON tiene un error: ' + e.message) } } return f }
+  return [h('div', { className: 'f' }, h('h2', {}, nuevo ? 'Crear flujo' : 'Editar flujo'), h('span', { className: 'e' }), bot('Ver como código', ev => { leer(); crudo = !crudo; ev.target.textContent = crudo ? 'Ver como pasos' : 'Ver como código'; pintar() }), bot('Volver', () => ir('Flujos')),
+    bot('Guardar', async () => { const av = await api('flujo', { nombre: n.i.value.trim(), flujo: leer(), antes: nombre }); sucio = false; avisar('Guardado.' + (av.length ? '\n' + av.join('\n') : '')); await ir('Flujos') }, 'p')), h('div', { className: 'k' }, n), cuerpo]
+}
+function dato (p, listo) {
+  const c = campo('¿Cómo se llama este dato?', { placeholder: 'cliente' }, `Ahora dice «${p.texto}». En cada tarea se escribirá el valor de esa columna.`)
+  const d = ventana('Es un dato de la tarea', c, bot('Listo', () => { const v = c.i.value.trim(); if (!v || /[{}]/.test(v)) throw new Error('Escribe un nombre sin llaves.'); p.texto = `{${v}}`; d.close(); listo() }, 'p')); c.i.focus()
+}
+function editarPaso (p, listo) {
+  p = structuredClone(p); const a = campo('Acción', { opciones: Object.entries(PASOS).map(([k, v]) => [k, v[0]]), value: p.accion }), z = h('div', { className: 'g' }); let cs
+  const pinta = () => {
+    cs = []; poner(z, ...PASOS[a.i.value].slice(1).flatMap(k => {
+      if (k === 'en' || k === 'existe') return ['ventana', 'nombre', 'id', 'tipo', 'indice'].map(s => { const c = campo((s === 'ventana' ? 'Ventana donde está' : 'Elemento: ' + ROT[s].toLowerCase()), { value: p[k]?.[s] ?? '' }); cs.push([k, s, c.i]); return c })
+      const c = campo(ROT[k], { value: p[k] ?? '' }); cs.push([k, null, c.i]); return [c]
+    }))
+  }; a.i.onchange = pinta; pinta()
+  const tiempo = campo('Esperar hasta (segundos)', { type: 'number', min: 0, value: p.tiempo ?? '' }, 'Vacío = 15'), op = casilla('Si no aparece, seguir sin hacerlo', p.opcional)
+  const d = ventana('Paso', a, z, tiempo, op, ['si', 'repetir_hasta'].includes(p.accion) && h('p', { className: 's' }, 'Los pasos de adentro se editan en «Ver como código».'), bot('Listo', () => {
+    const q = { ...(p.accion === a.i.value ? p : {}), accion: a.i.value }
+    for (const [k, s, i] of cs) { const v = s === 'indice' || k === 'segundos' ? (i.value === '' ? '' : Number(i.value)) : i.value; const o = s ? (q[k] = { ...q[k] }) : q; const c = s || k; if (s && !cs.some(x => x[0] === k && x[2].value)) { delete q[k]; continue } v === '' && k !== 'texto' ? delete o[c] : o[c] = v }
+    if (q.accion === 'si') q.entonces ||= []; if (q.accion === 'repetir_hasta') q.pasos ||= []
+    tiempo.i.value === '' ? delete q.tiempo : q.tiempo = Number(tiempo.i.value); op.i.checked ? q.opcional = true : delete q.opcional
+    d.close(); listo(q)
+  }, 'p'))
+}
+async function grabar (listo) {
+  await api('grabar', { que: 'iniciar' }); let fin = false
+  const parar = async () => { if (fin) return; fin = true; const r = await api('grabar', { que: 'detener' }); if (r.pasos.length) listo(r.pasos); avisar(r.pasos.length ? `${r.pasos.length} pasos grabados. Revísalos.` : 'No se grabó nada. ' + (r.error || '')); d.close() }
+  const d = ventana('Grabando', h('p', {}, 'Ve al programa y haz la tarea una vez, con calma. Lo que hagas en esta página no se graba.'), h('p', { className: 's' }, 'Las contraseñas no se graban: quedan como {secreto:clave} y las guardas en Configuración.'), bot('Terminar', parar, 'p')); d.addEventListener('close', () => parar().catch(e => avisar(e.message)))
+}
+
+// ---------- Reglas
+const ACC = { clic: 'Darle a un botón', teclas: 'Enviar teclas', cerrar: 'Cerrarlo', saltar_tarea: 'Saltar la tarea', reintentar_tarea: 'Repetir la tarea después', fallar: 'Marcar la tarea con error', ignorar: 'No hacerle caso' }
+function editorReglas (l, toca, titulo) {
+  const c = h('div', { className: 'k' }), pinta = () => poner(c, h('div', { className: 'f' }, h('h3', {}, titulo), h('span', { className: 'e' }), bot('Agregar regla', () => editarRegla({ accion: 'clic' }, r => { l.push(r); toca(); pinta() }))),
+    h('p', { className: 's' }, 'Si el diálogo sale, el robot lo atiende. Si no sale, no pasa nada.'), ...l.map((r, i) => h('div', { className: 'paso' }, h('div', { className: 'f' }, h('span', {}, `Si sale «${r.ventana || r.contiene || elem(r.existe)}»` + (r.ventana && r.contiene ? ` que dice «${r.contiene}»` : '') + ` → ${ACC[r.accion]} ${r.boton || r.teclas || ''}`), h('span', { className: 'e' }), bot('Editar', () => editarRegla(r, q => { l[i] = q; toca(); pinta() }), 'x'), bot('Quitar', () => { l.splice(i, 1); toca(); pinta() }, 'x r')))))
+  pinta(); return c
+}
+function editarRegla (r, listo) {
+  const v = campo('El título de la ventana contiene', { value: r.ventana || '' }), t = campo('Y adentro dice', { value: r.contiene || '' }, 'Si varios diálogos tienen el mismo título, esto los distingue.'), a = campo('Qué hacer', { opciones: Object.entries(ACC), value: r.accion }), b = campo('Botón', { value: r.boton || '' }, 'Tal como se ve: Aceptar, Más tarde…'), k = campo('Teclas', { value: r.teclas || '' }), m = campo('Motivo (para saltar, repetir o error)', { value: r.motivo || '' }), n = casilla('Cuando sale este diálogo, seguro que NO quedó guardado', r.no_guardo)
+  const d = ventana('Regla', h('div', { className: 'g' }, v, t, a, b, k, m), n, bot('Listo', () => { const q = { ...r, ventana: v.i.value.trim(), contiene: t.i.value.trim(), accion: a.i.value, boton: b.i.value.trim(), teclas: k.i.value.trim(), motivo: m.i.value.trim(), no_guardo: n.i.checked }; for (const x in q) if (q[x] === '' || q[x] === false) delete q[x]; if (!q.ventana && !q.contiene && !q.existe) throw new Error('Di cómo reconocerlo: el título o lo que dice.'); if (q.accion === 'clic' && !q.boton) throw new Error('Falta el botón.'); d.close(); listo(q) }, 'p'))
+}
+async function reglas () {
+  const c = await api('config'), l = c.vigilantes
+  return [h('div', { className: 'f' }, h('h2', {}, 'Reglas para todos los flujos'), h('span', { className: 'e' }), bot('Guardar', async () => { await api('config', { cambios: { vigilantes: l } }); sucio = false; avisar('Guardado.') }, 'p')), editorReglas(l, () => { sucio = true }, 'Diálogos'),
+    h('p', { className: 's' }, 'Las reglas de un solo flujo se editan dentro del flujo.')]
+}
+
+// ---------- Horario
+const dias = sel => { const cs = DIAS.map((d, i) => casilla(d, sel.includes(i))); const e = h('div', { className: 'f' }, cs); e.v = () => cs.flatMap((c, i) => c.i.checked ? [i] : []); return e }
+async function horario () {
+  const c = await api('config'), hh = c.horario, usa = casilla('Trabajar solo en este horario', hh), ds = dias(hh?.dias || [0, 1, 2, 3, 4]), a = campo('Desde', { type: 'time', value: hh?.desde || '07:00' }), b = campo('Hasta', { type: 'time', value: hh?.hasta || '18:00' })
+  const guardar = async ps => { await api('config', { cambios: { programaciones: ps } }); await ir('Horario') }
+  const nueva = async () => {
+    const l = await elegirFlujo(), f = campo('Flujo', { opciones: l.map(x => x.nombre) }), g = h('div', { className: 'g' }), modo = campo('Cuándo', { opciones: [['hora', 'A una hora fija'], ['cada', 'Cada cierto tiempo']] }), hora = campo('Hora', { type: 'time', value: '07:00' }), cada = campo('Cada cuántos minutos', { type: 'number', min: 1, value: 30 }), dd = dias([0, 1, 2, 3, 4])
+    let cs; const pinta = () => { cs = l.find(x => x.nombre === f.i.value).campos.map(n => [n, campo(n)]); poner(g, ...cs.map(x => x[1])) }; f.i.onchange = pinta; pinta(); const m = () => { hora.hidden = modo.i.value !== 'hora'; cada.hidden = !hora.hidden }; modo.i.onchange = m; m()
+    const d = ventana('Tarea programada', f, g, h('div', { className: 'g' }, modo, hora, cada), dd, bot('Guardar', async () => { const falta = cs.filter(x => !x[1].i.value).map(x => x[0]); if (falta.length) throw new Error('Falta: ' + falta.join(', ')); await guardar([...c.programaciones, { id: envio(), flujo: f.i.value, datos: Object.fromEntries(cs.map(([n, x]) => [n, x.i.value])), dias: dd.v(), creada: Date.now() / 1000, ...(modo.i.value === 'hora' ? { hora: hora.i.value } : { cada_minutos: parseInt(cada.i.value, 10) }) }]); d.close() }, 'p'))
+  }
+  return [h('h2', {}, 'Horario'), h('div', { className: 'k' }, usa, ds, h('div', { className: 'g' }, a, b), bot('Guardar horario', async () => { await api('config', { cambios: { horario: usa.i.checked ? { dias: ds.v(), desde: a.i.value, hasta: b.i.value } : null } }); avisar('Guardado.') }, 'p')),
+    h('div', { className: 'f' }, h('h2', {}, 'Tareas programadas'), h('span', { className: 'e' }), bot('Programar tarea', nueva)), ...(c.programaciones.length ? c.programaciones.map((p, i) => h('div', { className: 'k f' }, h('div', {}, h('b', {}, p.flujo), h('div', { className: 's' }, (p.hora ? `A las ${p.hora}` : `Cada ${p.cada_minutos} minutos`) + ` · ${(p.dias?.length ? p.dias : [0, 1, 2, 3, 4, 5, 6]).map(d => DIAS[d]).join(', ')} · ${datosTexto(p.datos)}` + (p.apagada ? ' · apagada' : ''))), h('span', { className: 'e' }),
+      bot(p.apagada ? 'Encender' : 'Apagar', () => guardar(c.programaciones.map((q, j) => j === i ? { ...q, apagada: !q.apagada } : q))), bot('Quitar', () => guardar(c.programaciones.filter((_, j) => j !== i)), 'r'))) : [h('p', { className: 's' }, 'Ninguna.')])]
+}
+
+// ---------- Configuración
+async function config () {
+  const c = await api('config'), tipo = campo('Las tareas viven en', { opciones: [['local', 'Este PC (sin internet)'], ['supabase', 'Supabase'], ['sheets', 'Google Sheets']], value: c.cola }), z = h('div'), ya = n => c.guardados.includes(n) ? 'Ya está guardada. Escribe solo para cambiarla.' : ''
+  const u = campo('URL del proyecto', { value: c.supabase.url, placeholder: 'https://xxxx.supabase.co' }), ll = campo('Llave pública (publishable)', { value: c.supabase.llave_publica }, 'Nunca pongas la llave secreta.'), co = campo('Correo del usuario del robot', { value: c.supabase.correo }), cl = campo('Contraseña del usuario del robot', { type: 'password', autocomplete: 'new-password' }, ya('supabase_robot')), gu = campo('URL de la aplicación web', { value: c.sheets.url, placeholder: 'https://script.google.com/macros/s/…/exec' }), gt = campo('Clave que mostró «instalar»', { type: 'password', autocomplete: 'new-password' }, ya('sheets_token'))
+  const pinta = () => poner(z, ...({ supabase: [u, ll, co, cl], sheets: [gu, gt] }[tipo.i.value] || [])); tipo.i.onchange = pinta; pinta()
+  const ant = campo('Cuando salga un diálogo que no conoce', { opciones: [['parar', 'Parar y pedir ayuda'], ['seguir', 'Dejar esa tarea por revisar y seguir']], value: c.ante_desconocido }), fs = campo('Detenerse después de estas fallas seguidas', { type: 'number', min: 1, value: c.fallos_seguidos }), tm = campo('Máximo por tarea (segundos)', { type: 'number', min: 10, value: c.tiempo_maximo }), cd = campo('Guardar las capturas (días)', { type: 'number', min: 1, value: c.capturas_dias }), iw = casilla('Abrir el robot cuando arranque Windows', c.inicio_windows)
+  iw.i.disabled = c.inicio_windows === null; iw.i.onchange = () => api('inicio_windows', { si: iw.i.checked }).catch(e => avisar(e.message))
+  const sn = campo('Nombre', { placeholder: 'clave' }), sv = campo('Contraseña', { type: 'password', autocomplete: 'new-password' })
+  return [h('h2', {}, 'Base de datos'), h('div', { className: 'k' }, tipo, z, bot('Guardar y probar', async () => {
+    if (cl.i.value) await api('secreto', { nombre: 'supabase_robot', valor: cl.i.value }); if (gt.i.value) await api('secreto', { nombre: 'sheets_token', valor: gt.i.value.trim() })
+    await api('config', { cambios: { cola: tipo.i.value, supabase: { url: u.i.value.trim(), llave_publica: ll.i.value.trim(), correo: co.i.value.trim() }, sheets: { url: gu.i.value.trim() } } }); await api('probar_cola', {}); avisar('Conectado.')
+  }, 'p')), h('h2', {}, 'Contraseñas de tus programas'), h('div', { className: 'k' }, h('p', { className: 's' }, 'Se guardan cifradas en Windows. En un flujo se usan así: {secreto:clave}'), c.secretos.map(n => h('div', { className: 'paso f' }, h('code', {}, `{secreto:${n}}`), h('span', { className: 'e' }), bot('Borrar', async () => { if (await confirmar(`Se borra la contraseña «${n}».`)) { await api('secreto', { nombre: n, borrar: true }); await ir('Configuración') } }, 'x r'))), h('div', { className: 'g' }, sn, sv), bot('Guardar contraseña', async () => { await api('secreto', { nombre: sn.i.value, valor: sv.i.value }); await ir('Configuración') })),
+  h('h2', {}, 'Cuidado'), h('div', { className: 'k' }, h('div', { className: 'g' }, ant, fs, tm, cd), iw, bot('Guardar', async () => { await api('config', { cambios: { ante_desconocido: ant.i.value, fallos_seguidos: Number(fs.i.value), tiempo_maximo: Number(tm.i.value), capturas_dias: Number(cd.i.value) } }); avisar('Guardado.') }, 'p')), h('p', { className: 's' }, 'Tus flujos, capturas y registro están en ' + c.carpeta)]
+}
+
+let ocupado = false
+setInterval(async () => { if (!cadaSegundo || ocupado || document.hidden) return; ocupado = true; try { await cadaSegundo() } catch {} finally { ocupado = false } }, 1000)
+ir('Inicio')
+</script></body></html>

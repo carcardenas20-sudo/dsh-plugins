@@ -1,0 +1,51 @@
+# Prueba el robot de tareas en un Windows de verdad y arma el .exe.
+name: Robot de tareas
+
+on:
+  push:
+    paths: ['herramientas/robot-tareas/**', '.github/workflows/robot-tareas.yml']
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: herramientas/robot-tareas
+
+jobs:
+  nucleo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pytest openpyxl "psycopg[binary]"
+      - run: python -m pytest -q tests
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -r requirements.txt pytest pyinstaller==6.16.0
+      - name: Programa de práctica
+        shell: cmd
+        run: C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /nologo /codepage:65001 /target:winexe /out:practica\Practica.exe /r:System.Windows.Forms.dll /r:System.Drawing.dll practica\Practica.cs
+      - name: Pruebas del núcleo
+        run: python -m pytest -q tests --ignore=tests/test_windows.py
+      - name: Pruebas con mouse y teclado de verdad
+        run: python -m pytest -v -rA tests/test_windows.py
+      - name: Armar el .exe
+        run: python -m PyInstaller --noconfirm RobotDeTareas.spec
+      - name: Probar el .exe
+        run: python tests/prueba_exe.py dist/RobotDeTareas/RobotDeTareas.exe ${{ runner.temp }}\robot
+      - name: Reunir
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist/RobotDeTareas/practica, dist/RobotDeTareas/base-de-datos | Out-Null
+          Copy-Item practica/Practica.exe, flujos/practica.json dist/RobotDeTareas/practica/
+          Copy-Item supabase/supabase.sql, google-sheets/Codigo.gs dist/RobotDeTareas/base-de-datos/
+          if (Test-Path README.md) { Copy-Item README.md dist/RobotDeTareas/LEEME.md }
+      - uses: actions/upload-artifact@v4
+        with: { name: RobotDeTareas, path: herramientas/robot-tareas/dist/RobotDeTareas }
